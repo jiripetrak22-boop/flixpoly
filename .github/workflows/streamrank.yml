@@ -1,0 +1,49 @@
+name: StreamRank Netflix Top 10
+
+on:
+  schedule:
+    - cron: "*/5 9-11 * * 0,4,5,6"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: streamrank
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Zkontrolovat žebříček
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STREAMRANK_API_KEY: ${{ secrets.STREAMRANK_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python streamrank_notifier.py --force
+          else
+            python streamrank_notifier.py --window 11:30-12:45 --days thu,fri,sat,sun --tz Europe/Prague
+          fi
+
+      - name: Uložit stav
+        run: |
+          if [ -n "$(git status --porcelain streamrank_state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add streamrank_state.json
+            git commit -m "Aktualizace stavu žebříčku"
+            git push
+          fi
