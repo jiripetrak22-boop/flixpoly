@@ -31,8 +31,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           POLYMARKET_WALLETS: "0x44b0a564260008b65a111286e45079f2cf360822"
-        run: python polymarket_notifier.py
-
+                run: python polymarket_notifier.py --notify-first --max-messages 1 --state test.json
       - name: Uložit stav
         run: |
           if [ -n "$(git status --porcelain polymarket_state.json)" ]; then
