@@ -8,7 +8,8 @@ Používá veřejné Data API v2 (bez klíče): GET https://data-api.polymarket.
   python polymarket_notifier.py 0xAAA 0xBBB --loop 30    # běží pořád, kontrola každých 30 s
   python polymarket_notifier.py 0x44b0... --dry-run      # nic neposílá, jen vypíše
 
-Adresy lze dát i do env POLYMARKET_WALLETS (oddělené čárkou).
+Adresy lze dát i do env POLYMARKET_WALLETS (oddělené čárkou), volitelně s vlastním
+jménem: POLYMARKET_WALLETS="0xAAA…=Petr,0xBBB…=Karel"
 Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 """
 from __future__ import annotations
@@ -111,8 +112,11 @@ def send_telegram(text: str, dry_run: bool) -> None:
         return
 
 
-def check_wallet(wallet: str, state: dict, args) -> int:
-    wallet = wallet.lower()
+def check_wallet(entry: str, state: dict, args) -> int:
+    # položka může být "0xadresa" nebo "0xadresa=Vlastní jméno"
+    wallet, _, custom_name = entry.partition("=")
+    wallet = wallet.strip().lower()
+    custom_name = custom_name.strip()
     st = state.setdefault(wallet, {})
     rows = fetch_activity(wallet, args.limit)
     seen = set(st.get("seen", []))
@@ -124,7 +128,7 @@ def check_wallet(wallet: str, state: dict, args) -> int:
     if args.min_usd:
         new = [r for r in new if float(r.get("usdc_size") or 0) >= args.min_usd]
 
-    label = st.get("label") or (rows[0].get("pseudonym") if rows else None) or wallet[:10]
+    label = custom_name or st.get("label") or (rows[0].get("pseudonym") if rows else None) or wallet[:10]
     st["label"] = label
 
     if first_run and not args.notify_first:
