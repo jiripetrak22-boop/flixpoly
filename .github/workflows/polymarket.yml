@@ -1,7 +1,6 @@
 name: Polymarket aktivita
 
 on:
-
   workflow_dispatch: {}
 
 permissions:
@@ -29,7 +28,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          POLYMARKET_WALLETS: "0x44b0a564260008b65a111286e45079f2cf360822"
+          POLYMARKET_WALLETS: "0x44b0a564260008b65a111286e45079f2cf360822,0x01e948dac58f7bf183e207866127912adb455250=Kaupgaldr,0x62b33015bdca08773d9be3f8f6c0209ee4389083=C,0xf244d58b9e0a83ad68b16fb7c940aeb391b7bedd=RiskyWager"
         run: python polymarket_notifier.py
 
       - name: Uložit stav
